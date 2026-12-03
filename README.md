@@ -19,7 +19,7 @@ and the current host-free CI does not launch REAPER — see
 | Host | REAPER 7.82 (Cockos), Windows / macOS / Linux |
 | Supported lines | REAPER 6.x and 7.x |
 | Python | `>=3.7` (PIP-2519 red line) |
-| Core | `dcc-mcp-core>=0.20.40,<1.0.0` |
+| Core | `dcc-mcp-core>=0.22.2,<1.0.0` |
 
 ## Install
 
