@@ -9,9 +9,10 @@ the general-purpose DAW gap alongside `dcc-mcp-wwise` (game audio middleware),
 
 ## Status
 
-**Alpha.** The adapter ships read-only inspection tools. Host-side behaviour is
-verified on a real REAPER installation and is **not** covered by the current
-host-free CI suite — see [Unverified in CI](#unverified-in-ci).
+**Alpha.** The adapter ships read-only inspection tools. A real REAPER external
+transport run is documented separately; the in-process route remains unverified
+and the current host-free CI does not launch REAPER — see
+[Unverified in CI](#unverified-in-ci).
 
 | | |
 |---|---|
@@ -22,11 +23,13 @@ host-free CI suite — see [Unverified in CI](#unverified-in-ci).
 
 ## Install
 
-```bash
-pip install dcc-mcp-reaper
-# optional, only for the out-of-process transport:
-pip install "dcc-mcp-reaper[external]"
-```
+Download the wheel from the [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases)
+and verify its SHA-256 against the published release digest before installation.
+For example, after downloading and verifying the 0.1.2 wheel in the current
+directory, run `python -m pip install ./dcc_mcp_reaper-0.1.2-py3-none-any.whl`.
+For a local source checkout, install with `python -m pip install .` or
+`python -m pip install ".[external]"` for the external transport. The package
+was not available on PyPI at the time of this review.
 
 See [install.md](install.md) for the host-side setup for each transport.
 
@@ -37,8 +40,11 @@ The choice is recorded in [ADR 0001](docs/adr/0001-transport.md).
 
 ### `in_process` (default)
 
-The adapter runs *inside* REAPER as a ReaScript Python script and calls the
-`RPR_*` API directly.
+This transport is intended to run *inside* REAPER as a ReaScript Python script
+and call the `RPR_*` API directly. The repository and release wheel do not
+currently provide a ReaScript bootstrap; a usable in-process launch has not
+been verified. Passing a REAPER PID to a standalone shell process does not put
+that process inside REAPER.
 
 - Full ReaScript API surface; no network hop.
 - Requires a Python installed on the machine whose bitness matches REAPER
@@ -47,10 +53,6 @@ The adapter runs *inside* REAPER as a ReaScript Python script and calls the
 - ReaScript Python has **no UI or graphics support** and **no
   `get_action_context()` support**. This adapter ships neither, so the limit
   does not bind here.
-
-```bash
-dcc-mcp-reaper serve --pid <reaper-pid>
-```
 
 ### `external`
 

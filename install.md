@@ -1,10 +1,19 @@
 # Installing dcc-mcp-reaper
 
-Install the package first, then do the host-side setup for the transport you
-intend to use.
+Download the wheel from the [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases)
+and verify its SHA-256 against the published release digest before installation.
+The package was not available on PyPI at the time of this review. For a local
+source checkout, install the package with:
 
 ```bash
-pip install dcc-mcp-reaper
+python -m pip install .
+```
+
+Alternatively, after downloading and verifying the 0.1.2 release wheel in the
+current directory, run:
+
+```bash
+python -m pip install ./dcc_mcp_reaper-0.1.2-py3-none-any.whl
 ```
 
 Check what the adapter can see at any time:
@@ -19,8 +28,12 @@ error.
 
 ## Transport 1: in-process ReaScript (default)
 
-This is the default and the recommended path. The adapter runs inside REAPER as
-a ReaScript.
+This is the default transport in code, intended to run inside REAPER as a
+ReaScript. The repository and release wheel do not currently provide the
+bootstrap script required to start it there. A usable in-process launch has not
+been verified; the steps below describe prerequisites rather than a complete
+installation procedure. The documented real-host validation used the external
+route.
 
 ### 1. Install a matching Python
 
@@ -35,20 +48,9 @@ adapter targets 3.7 and above.
 2. Confirm REAPER detected your Python. If it did not, enter the Python install
    directory manually in the same panel.
 
-### 3. Add the adapter as a ReaScript
-
-1. Open the Actions window (the `?` key by default).
-2. Click `ReaScript: "Load..."` and select the adapter's bootstrap script.
-3. Run it from the Actions window, or bind it to a shortcut or toolbar button.
-
-### 4. Serve
-
-```bash
-dcc-mcp-reaper serve --pid <reaper-pid>
-```
-
-`--pid` is required on this transport: the service's lifetime is bound to the
-REAPER process.
+An in-process service requires a host-loaded bootstrap and a REAPER PID. Running
+`dcc-mcp-reaper serve --pid <reaper-pid>` in an ordinary shell does not inject
+the REAPER API into that shell process.
 
 ## Transport 2: external (Web Browser Interface)
 
@@ -63,8 +65,21 @@ library whose bitness matches the host, to run its server ReaScript.
 
 ### 2. Install the client and configure REAPER once
 
+From the source checkout:
+
 ```bash
-pip install "dcc-mcp-reaper[external]"
+python -m pip install ".[external]"
+```
+
+Or, after verifying the downloaded release wheel:
+
+```bash
+python -m pip install "./dcc_mcp_reaper-0.1.2-py3-none-any.whl[external]"
+```
+
+Then configure the bridge:
+
+```bash
 python -c "import reapy_boost; reapy_boost.configure_reaper()"
 ```
 
