@@ -79,12 +79,14 @@ dcc-mcp-reaper --version
 ```
 
 Agents reach the adapter through the shared gateway rather than importing the
-package:
+package. These examples use a current [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli)
+with the `dccmcp` command; older installations may provide only the
+`dcc-mcp-cli` compatibility entry point:
 
 ```bash
-dcc-mcp-cli search --query "list reaper tracks" --dcc-type reaper
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{}'
+dccmcp search --query "list reaper tracks" --dcc-type reaper
+# Follow the returned next_step before describing or calling a tool.
+dccmcp call <tool-slug> --json '{}'
 ```
 
 ## Bundled skills

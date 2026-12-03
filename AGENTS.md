@@ -96,7 +96,7 @@ Agents reach this adapter through the shared gateway, not by importing the
 package:
 
 ```bash
-dcc-mcp-cli search --query "<task>" --dcc-type reaper
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{}'
+dccmcp search --query "<task>" --dcc-type reaper
+# Follow the returned next_step before describing or calling a tool.
+dccmcp call <tool-slug> --json '{}'
 ```
