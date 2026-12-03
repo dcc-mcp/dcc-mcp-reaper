@@ -66,6 +66,11 @@ Interface through `reapy_boost` (installed by the `external` extra).
 - Narrower API surface, and each call is a network round trip — avoid polling in
   a tight loop.
 
+The adapter imports `reapy_boost` first. If it is unavailable, it accepts a
+legacy `reapy` module only when that module exposes `get_reaper_version`.
+The `external` extra installs `reapy-boost`, not the legacy module; that
+single attribute check does not prove the fallback supports every tool.
+
 ```bash
 export DCC_MCP_REAPER_TRANSPORT=external
 dcc-mcp-reaper serve
@@ -77,6 +82,11 @@ dcc-mcp-reaper serve
 dcc-mcp-reaper doctor          # readiness report as JSON
 dcc-mcp-reaper --version
 ```
+
+The doctor's `python_bitness_ok` is a limited signal, not a comparison with
+REAPER's actual bitness. For `in_process`, it checks whether the current
+interpreter is 64-bit; for `external`, it returns `true` without checking the
+host or its embedded Python. Verify the required matching bitness separately.
 
 Agents reach the adapter through the shared gateway rather than importing the
 package. These examples use a current [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli)

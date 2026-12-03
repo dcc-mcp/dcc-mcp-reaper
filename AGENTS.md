@@ -67,11 +67,17 @@ Two transports, selected by `DCC_MCP_REAPER_TRANSPORT`:
   Web Browser Interface. **Must not receive `--pid`.** The adapter is external,
   but reapy's server ReaScript still needs Python enabled inside REAPER.
   Narrower API surface and a network hop per call. The `external` extra installs
-  `reapy-boost`, whose importable top-level package is `reapy_boost` — not
-  `reapy`, which is a different (unmaintained) distribution.
+  `reapy-boost`, whose importable top-level package is `reapy_boost`. If that
+  import fails, the adapter accepts a legacy `reapy` module only when it exposes
+  `get_reaper_version`; that check does not prove every tool is compatible.
 
 The server constructor enforces the pairing, so a mismatch fails loudly rather
 than half-binding the instance.
+
+The doctor's `python_bitness_ok` does not compare Python with the actual REAPER
+host. It checks whether the current interpreter is 64-bit for `in_process` and
+returns `true` for `external` without checking the host or its embedded Python.
+Verify matching bitness separately; a `true` value is not host evidence.
 
 ## Skill authoring
 

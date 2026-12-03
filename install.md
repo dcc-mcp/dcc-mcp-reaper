@@ -84,8 +84,10 @@ python -c "import reapy_boost; reapy_boost.configure_reaper()"
 ```
 
 The `external` extra installs `reapy-boost`, whose importable top-level package
-is **`reapy_boost`**. (`reapy` is a separate, unmaintained distribution on PyPI
-that this adapter does not use.)
+is **`reapy_boost`**. The adapter tries that module first; if it is unavailable,
+it accepts a legacy `reapy` module only when it exposes `get_reaper_version`.
+That attribute check does not establish compatibility with every adapter tool.
+The separate `reapy` distribution is not installed by the `external` extra.
 
 `configure_reaper()` enables ReaScript Python, configures its shared-library
 path, adds the Web Browser Interface, and registers the package's
@@ -110,7 +112,10 @@ lifetime, and REAPER may restart independently.
 - `transport` — which channel is in use.
 - `host_version` / `host_available` — whether REAPER answered.
 - `host_version_supported` — whether that version sits on a supported line.
-- `python_bitness_ok` — whether the interpreter can drive this REAPER.
+- `python_bitness_ok` — a limited interpreter check, not a host comparison.
+  For `in_process` it checks whether the current Python is 64-bit; for
+  `external` it returns `true` without checking the host or its embedded
+  Python. Verify matching bitness separately for the selected transport.
 
 ## Uninstall
 

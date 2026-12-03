@@ -36,9 +36,9 @@ recognises) drives REAPER from a separate Python process. From PyPI metadata:
 - `reapy-boost` 0.10.201 declares `requires_python >=3.7`, matching this
   package's floor exactly.
 - `python-reapy` 0.10.0 declares `requires_python >=3.0`.
-- The `reapy` name on PyPI resolves to a `0.0` placeholder with no metadata,
-  which is why the adapter treats `reapy` as an optional extra and does not pin
-  the bare name.
+- The `reapy` name on PyPI resolves to a `0.0` placeholder with no metadata.
+  The adapter's optional `external` extra installs `reapy-boost`, not the bare
+  `reapy` distribution.
 
 Costs of the external path: it requires REAPER's Web Browser Interface to be
 enabled, a matching Python shared library for the server ReaScript, a one-time
@@ -67,9 +67,12 @@ Reasons, in order of weight:
    instead of introducing a second remote-call convention.
 3. **The costs are known and bounded.** The three documented in-process costs —
    user-installed matching-bitness Python, no UI/graphics, no
-   `get_action_context` — are all acceptable here: bitness is checked at runtime
-   and reported by `doctor`; this adapter ships no UI or drawing tools; and no
-   skill depends on action-binding context.
+   `get_action_context` — are all acceptable here: `doctor` reports a limited
+   bitness signal; this adapter ships no UI or drawing tools; and no skill
+   depends on action-binding context. The signal checks whether the current
+   in-process Python is 64-bit; it does not compare it with the real host.
+   For external transport it returns `true` without checking either the host or
+   its embedded Python. Verify the required matching bitness separately.
 4. **The external path stays available as an opt-in** for users who want the
    adapter to run in a separate process. The reapy bridge still requires
    embedded Python inside REAPER.
@@ -85,9 +88,10 @@ so both paths are testable without a live host.
   shapes have different liveness semantics and are validated separately.
 - `reapy-boost` is an optional dependency under the `external` extra, so the
   in-process install stays lean. The extra installs the maintained fork, whose
-  importable top-level package is **`reapy_boost`**; the code imports that name,
-  not `reapy`. The bare `reapy` name on PyPI is an empty placeholder, so it is
-  not used as a fallback unless it exposes `get_reaper_version`.
+  importable top-level package is **`reapy_boost`**; the code imports that name
+  first. If unavailable, a legacy `reapy` module is accepted only when it
+  exposes `get_reaper_version`. This guard rejects the empty placeholder but
+  does not prove that the fallback supports every adapter tool.
 - Current CI does not launch a real REAPER host. Linux REAPER supports
   headless operation with a custom `libSwell.so` built using `NOGDK=1`, as
   documented in the official Linux tarball's `readme-linux.txt`; this still
