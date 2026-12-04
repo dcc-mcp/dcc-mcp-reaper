@@ -18,18 +18,25 @@ and the current host-free CI does not launch REAPER — see
 |---|---|
 | Host | REAPER 7.82 (Cockos), Windows / macOS / Linux |
 | Supported lines | REAPER 6.x and 7.x |
-| Python | `>=3.7` (PIP-2519 red line) |
-| Core | `dcc-mcp-core>=0.20.40,<1.0.0` |
+| Python | `>=3.7` (supported until 2026-12-31) |
+| Core | `dcc-mcp-core>=0.22.2,<1.0.0` |
 
 ## Install
 
-Download the wheel from the [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases)
-and verify its SHA-256 against the published release digest before installation.
-For example, after downloading and verifying the 0.1.2 wheel in the current
-directory, run `python -m pip install ./dcc_mcp_reaper-0.1.2-py3-none-any.whl`.
-For a local source checkout, install with `python -m pip install .` or
-`python -m pip install ".[external]"` for the external transport. The package
-was not available on PyPI at the time of this review.
+```bash
+python -m pip install dcc-mcp-reaper
+```
+
+For the out-of-process transport, install the optional bridge as well:
+
+```bash
+python -m pip install "dcc-mcp-reaper[external]"
+```
+
+For a local source checkout, use `python -m pip install .` or
+`python -m pip install ".[external]"`. Published release wheels and their
+SHA-256 digests remain available under
+[GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases).
 
 See [install.md](install.md) for the host-side setup for each transport.
 
@@ -88,14 +95,27 @@ REAPER's actual bitness. For `in_process`, it checks whether the current
 interpreter is 64-bit; for `external`, it returns `true` without checking the
 host or its embedded Python. Verify the required matching bitness separately.
 
-Agents reach the adapter through the shared gateway rather than importing the
-package. These examples use a current [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli)
-with the `dccmcp` command; older installations may provide only the
-`dcc-mcp-cli` compatibility entry point:
+## Agent control path
+
+To install and enable the shared CLI, run:
+
+Install the [dcc-mcp Skill](https://clawhub.ai/loonghao/skills/dcc-mcp), run
+its bundled `python scripts/check_cli.py --ensure-cli` helper, then keep the
+installed CLI current with `dcc-mcp-cli update apply`.
+
+Agents reach the adapter through that shared gateway rather than importing the
+package directly. These examples use a current
+[DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli) with the `dccmcp` command;
+older installations may provide only the `dcc-mcp-cli` compatibility entry point:
 
 ```bash
+dccmcp list
 dccmcp search --query "list reaper tracks" --dcc-type reaper
-# Follow the returned next_step before describing or calling a tool.
+```
+
+Follow the returned `next_step` before describing or calling a tool:
+
+```bash
 dccmcp call <tool-slug> --json '{}'
 ```
 
