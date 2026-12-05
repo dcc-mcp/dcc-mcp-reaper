@@ -9,6 +9,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 README = REPO_ROOT / "README.md"
 INSTALL = REPO_ROOT / "install.md"
 PYPROJECT = REPO_ROOT / "pyproject.toml"
+AGENTS = REPO_ROOT / "AGENTS.md"
 PY37_MARKERS = (
     'requires-python = ">=3.7"',
     '"Programming Language :: Python :: 3.7"',
@@ -37,6 +38,10 @@ def test_core_floor_meets_org_baseline():
 
 def test_readme_core_range_matches_manifest():
     assert _core_range(README.read_text(encoding="utf-8")) == _core_range(PYPROJECT.read_text(encoding="utf-8"))
+
+
+def test_agents_guide_core_range_matches_manifest():
+    assert _core_range(AGENTS.read_text(encoding="utf-8")) == _core_range(PYPROJECT.read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("path", [README, INSTALL])
