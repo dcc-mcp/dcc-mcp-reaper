@@ -10,7 +10,7 @@ artifact (contract rule A002).
 from . import __version__
 from .runtime import environment_report
 
-try:  # Core >= 0.20.40, which is this package's declared floor.
+try:  # Core >= 0.22.2, which is this package's declared floor.
     from dcc_mcp_core import install_sop_report_schema_version, validate_install_sop_report
 except ImportError:  # pragma: no cover - defensive; the floor guarantees it
     install_sop_report_schema_version = None
