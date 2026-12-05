@@ -44,6 +44,13 @@ def test_agents_guide_core_range_matches_manifest():
     assert _core_range(AGENTS.read_text(encoding="utf-8")) == _core_range(PYPROJECT.read_text(encoding="utf-8"))
 
 
+def test_explicit_core_floor_install_is_documented():
+    floor, upper = _core_range(PYPROJECT.read_text(encoding="utf-8"))
+    command = 'python -m pip install "dcc-mcp-core>=%s,<%s"' % (floor, upper)
+    for path in (README, INSTALL):
+        assert command in path.read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("path", [README, INSTALL])
 def test_release_wheel_install_is_the_primary_path(path):
     text = path.read_text(encoding="utf-8")

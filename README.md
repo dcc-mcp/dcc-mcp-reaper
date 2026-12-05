@@ -26,9 +26,11 @@ and the current host-free CI does not launch REAPER — see
 The adapter package is not published on PyPI yet, so install the release wheel
 from [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases).
 Verify the wheel's SHA-256 against the digest published with the release before
-installing it:
+installing it. The v0.1.2 wheel still declares the older Core range, so install
+the current baseline explicitly first:
 
 ```bash
+python -m pip install "dcc-mcp-core>=0.22.2,<1.0.0"
 python -m pip install ./dcc_mcp_reaper-0.1.2-py3-none-any.whl
 ```
 

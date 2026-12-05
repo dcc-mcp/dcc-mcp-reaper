@@ -2,9 +2,12 @@
 
 The adapter package is not published on PyPI yet. Download the release wheel
 from [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases),
-verify its SHA-256 against the published digest, then install it:
+verify its SHA-256 against the published digest, then install it. The v0.1.2
+wheel still declares the older Core range, so install the current baseline
+explicitly first:
 
 ```bash
+python -m pip install "dcc-mcp-core>=0.22.2,<1.0.0"
 python -m pip install ./dcc_mcp_reaper-0.1.2-py3-none-any.whl
 ```
 
