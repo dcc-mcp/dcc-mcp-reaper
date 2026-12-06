@@ -9,6 +9,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 README = REPO_ROOT / "README.md"
 INSTALL = REPO_ROOT / "install.md"
 PYPROJECT = REPO_ROOT / "pyproject.toml"
+AGENTS = REPO_ROOT / "AGENTS.md"
 PY37_MARKERS = (
     'requires-python = ">=3.7"',
     '"Programming Language :: Python :: 3.7"',
@@ -16,23 +17,49 @@ PY37_MARKERS = (
     "python_version>='3.7'",
     'target-version = "py37"',
 )
+CORE_RANGE_PATTERN = r"dcc-mcp-core>=(\d+\.\d+\.\d+),<(\d+\.\d+\.\d+)"
+
+
+def _version_tuple(value):
+    return tuple(map(int, value.split(".")))
+
+
+def _core_range(text):
+    match = re.search(CORE_RANGE_PATTERN, text)
+    assert match is not None
+    return match.groups()
 
 
 def test_core_floor_meets_org_baseline():
-    text = PYPROJECT.read_text(encoding="utf-8")
-    match = re.search(r"dcc-mcp-core>=(\d+\.\d+\.\d+),<1\.0\.0", text)
-    assert match is not None
-    assert tuple(map(int, match.group(1).split("."))) >= (0, 22, 2)
-    assert "0.22.2" in README.read_text(encoding="utf-8")
+    floor, upper = _core_range(PYPROJECT.read_text(encoding="utf-8"))
+    assert _version_tuple(floor) >= (0, 22, 2)
+    assert _version_tuple(upper) == (1, 0, 0)
+
+
+def test_readme_core_range_matches_manifest():
+    assert _core_range(README.read_text(encoding="utf-8")) == _core_range(PYPROJECT.read_text(encoding="utf-8"))
+
+
+def test_agents_guide_core_range_matches_manifest():
+    assert _core_range(AGENTS.read_text(encoding="utf-8")) == _core_range(PYPROJECT.read_text(encoding="utf-8"))
+
+
+def test_explicit_core_floor_install_is_documented():
+    floor, upper = _core_range(PYPROJECT.read_text(encoding="utf-8"))
+    command = 'python -m pip install "dcc-mcp-core>=%s,<%s"' % (floor, upper)
+    for path in (README, INSTALL):
+        assert command in path.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("path", [README, INSTALL])
-def test_pypi_install_is_the_primary_path(path):
+def test_release_wheel_install_is_the_primary_path(path):
     text = path.read_text(encoding="utf-8")
-    assert "python -m pip install dcc-mcp-reaper" in text
+    assert re.search(r"python -m pip install \./dcc_mcp_reaper-\d+\.\d+\.\d+-py3-none-any\.whl", text)
+    assert "SHA-256" in text
+    assert "not published on PyPI" in text
     assert "dcc-mcp-cli update apply" in text
-    assert "python -m pip install dcc-mcp-cli" not in text
-    assert "pip install ./dcc_mcp_reaper-" not in text
+    assert "python -m pip install dcc-mcp-reaper" not in text
+    assert 'python -m pip install "dcc-mcp-reaper[external]"' not in text
 
 
 def test_readme_declares_agent_gateway():

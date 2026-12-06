@@ -1,21 +1,23 @@
 # Installing dcc-mcp-reaper
 
-Install the adapter from PyPI:
+The adapter package is not published on PyPI yet. Download the release wheel
+from [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases),
+verify its SHA-256 against the published digest, then install it. The v0.1.2
+wheel still declares the older Core range, so install the current baseline
+explicitly first:
 
 ```bash
-python -m pip install dcc-mcp-reaper
+python -m pip install "dcc-mcp-core>=0.22.2,<1.0.0"
+python -m pip install ./dcc_mcp_reaper-0.1.2-py3-none-any.whl
 ```
 
-For a local source checkout, or for the out-of-process transport, use:
+For a local source checkout, use:
 
 ```bash
 python -m pip install .
-python -m pip install "dcc-mcp-reaper[external]"
 ```
 
-Published release wheels and their SHA-256 digests remain available under
-[GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases). Install
-and enable the shared CLI before connecting an agent:
+Install and enable the shared CLI before connecting an agent:
 
 ```bash
 npx --yes clawhub@0.23.1 install @loonghao/dcc-mcp
@@ -73,10 +75,10 @@ library whose bitness matches the host, to run its server ReaScript.
 
 ### 2. Install the client and configure REAPER once
 
-Install the adapter with the external extra:
+Install the verified release wheel with the external extra:
 
 ```bash
-python -m pip install "dcc-mcp-reaper[external]"
+python -m pip install "./dcc_mcp_reaper-0.1.2-py3-none-any.whl[external]"
 ```
 
 Then configure the bridge:

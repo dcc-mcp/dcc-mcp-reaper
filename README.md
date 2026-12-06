@@ -23,20 +23,31 @@ and the current host-free CI does not launch REAPER — see
 
 ## Install
 
+The adapter package is not published on PyPI yet, so install the release wheel
+from [GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases).
+Verify the wheel's SHA-256 against the digest published with the release before
+installing it. The v0.1.2 wheel still declares the older Core range, so install
+the current baseline explicitly first:
+
 ```bash
-python -m pip install dcc-mcp-reaper
+python -m pip install "dcc-mcp-core>=0.22.2,<1.0.0"
+python -m pip install ./dcc_mcp_reaper-0.1.2-py3-none-any.whl
 ```
 
-For the out-of-process transport, install the optional bridge as well:
+For the out-of-process transport, install the same wheel with the optional
+bridge:
 
 ```bash
-python -m pip install "dcc-mcp-reaper[external]"
+python -m pip install "./dcc_mcp_reaper-0.1.2-py3-none-any.whl[external]"
 ```
 
 For a local source checkout, use `python -m pip install .` or
-`python -m pip install ".[external]"`. Published release wheels and their
-SHA-256 digests remain available under
-[GitHub releases](https://github.com/dcc-mcp/dcc-mcp-reaper/releases).
+`python -m pip install ".[external]"`.
+
+The shared [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli) is the standard
+way to install and enable agent access to the adapter; see
+[Agent control path](#agent-control-path). The CLI does not publish this
+adapter package, so use the verified wheel until a PyPI release exists.
 
 See [install.md](install.md) for the host-side setup for each transport.
 
