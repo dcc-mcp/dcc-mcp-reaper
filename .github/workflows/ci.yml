@@ -11,9 +11,10 @@ on:
     branches: [main, "release-please--branches--**"]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ci:macos' && github.run_id || 'active' }}
   cancel-in-progress: true
 
 permissions:
@@ -22,20 +23,13 @@ permissions:
 jobs:
   test:
     name: Test Python ${{ matrix.python }} on ${{ matrix.os }}
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-22.04, python: "3.7"}
-          - {os: windows-2022, python: "3.7"}
-          - {os: ubuntu-24.04, python: "3.9"}
-          - {os: windows-latest, python: "3.9"}
-          - {os: macos-latest, python: "3.9"}
-          - {os: ubuntu-latest, python: "3.12"}
-          - {os: windows-latest, python: "3.12"}
-          - {os: macos-latest, python: "3.12"}
+        include: ${{ fromJSON((github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:macos')) && '[{"os":"ubuntu-22.04","python":"3.7"},{"os":"windows-2022","python":"3.7"},{"os":"ubuntu-24.04","python":"3.9"},{"os":"windows-latest","python":"3.9"},{"os":"macos-26","python":"3.9"},{"os":"ubuntu-latest","python":"3.12"},{"os":"windows-latest","python":"3.12"},{"os":"macos-26","python":"3.12"}]' || '[{"os":"ubuntu-22.04","python":"3.7"},{"os":"windows-2022","python":"3.7"},{"os":"ubuntu-24.04","python":"3.9"},{"os":"windows-latest","python":"3.9"},{"os":"ubuntu-latest","python":"3.12"},{"os":"windows-latest","python":"3.12"}]') }}
     env:
       DCC_MCP_DISABLE_DEFAULT_SKILL_PATHS: "1"
       DCC_MCP_DISABLE_TELEMETRY: "1"
@@ -53,6 +47,7 @@ jobs:
       - run: python -m pytest -q
 
   lint-and-build:
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
