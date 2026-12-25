@@ -27,15 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-22.04, python: "3.7"}
-          - {os: windows-2022, python: "3.7"}
-          - {os: ubuntu-24.04, python: "3.9"}
-          - {os: windows-latest, python: "3.9"}
-          - {os: macos-latest, python: "3.9"}
-          - {os: ubuntu-latest, python: "3.12"}
-          - {os: windows-latest, python: "3.12"}
-          - {os: macos-latest, python: "3.12"}
+        include: ${{ fromJSON((github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:macos')) && '[{"os":"ubuntu-22.04","python":"3.7"},{"os":"windows-2022","python":"3.7"},{"os":"ubuntu-24.04","python":"3.9"},{"os":"windows-latest","python":"3.9"},{"os":"macos-26","python":"3.9"},{"os":"ubuntu-latest","python":"3.12"},{"os":"windows-latest","python":"3.12"},{"os":"macos-26","python":"3.12"}]' || '[{"os":"ubuntu-22.04","python":"3.7"},{"os":"windows-2022","python":"3.7"},{"os":"ubuntu-24.04","python":"3.9"},{"os":"windows-latest","python":"3.9"},{"os":"ubuntu-latest","python":"3.12"},{"os":"windows-latest","python":"3.12"}]') }}
     env:
       DCC_MCP_DISABLE_DEFAULT_SKILL_PATHS: "1"
       DCC_MCP_DISABLE_TELEMETRY: "1"
