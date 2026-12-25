@@ -1,5 +1,6 @@
 """Host-free checks for the public documentation contract."""
 
+import json
 import re
 from pathlib import Path
 
@@ -75,7 +76,13 @@ def test_python_37_compatibility_is_retained():
     workflow = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     for marker in PY37_MARKERS:
         assert marker in pyproject
-    assert 'python: "3.7"' in workflow
+    json_branches = re.findall(r"'(\[\{.*?\}\])'", workflow)
+    if json_branches:
+        for branch in json_branches:
+            entries = json.loads(branch)
+            assert any(entry.get("python") == "3.7" for entry in entries)
+    else:
+        assert 'python: "3.7"' in workflow
     assert "(supported until 2026-12-31)" in README.read_text(encoding="utf-8")
 
 

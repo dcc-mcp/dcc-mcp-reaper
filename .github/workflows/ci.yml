@@ -11,9 +11,10 @@ on:
     branches: [main, "release-please--branches--**"]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ci:macos' && github.run_id || 'active' }}
   cancel-in-progress: true
 
 permissions:
@@ -22,6 +23,7 @@ permissions:
 jobs:
   test:
     name: Test Python ${{ matrix.python }} on ${{ matrix.os }}
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:macos'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -45,6 +47,7 @@ jobs:
       - run: python -m pytest -q
 
   lint-and-build:
+    if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
